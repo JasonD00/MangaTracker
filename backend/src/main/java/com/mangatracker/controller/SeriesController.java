@@ -38,8 +38,9 @@ public class SeriesController {
     }
 
     // Get a series by id
+    // PathVariable to id is not treated as null, need to further test
     @GetMapping("/{id}")
-    public SeriesResponse findById(Long id){
+    public SeriesResponse findById(@PathVariable Long id){
 
         return seriesService.findById(id);
     }
