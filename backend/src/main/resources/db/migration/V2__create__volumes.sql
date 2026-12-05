@@ -1,4 +1,4 @@
-CREATE TABLE
+CREATE TABLE volumes
 (
     id            BIGSERIAL PRIMARY KEY,
     series_id     BIGINT  NOT NULL REFERENCES series (id) ON DELETE CASCADE,
