@@ -1,0 +1,29 @@
+name: Frontend CI
+
+# When the pipeline starts
+on:
+  push:
+    branches: [main]
+    paths: ["frontend/**", ".github/workflows/frontend.yml"]
+  pull_request:
+    paths: ["frontend/**", ".github/workflows/frontend.yml"]
+
+jobs: # builds and tests
+  build:
+    runs-on: ubuntu-latest
+    defaults: # default directory
+      run:
+        working-directory: frontend
+    steps: # download the repo
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22 # install node js v22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist
