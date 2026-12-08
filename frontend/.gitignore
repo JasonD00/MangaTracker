@@ -22,3 +22,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# for later developemnt
+.env
+*.local
+
+# JetBrains IDE module file
+*.iml
