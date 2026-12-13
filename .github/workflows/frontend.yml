@@ -23,7 +23,20 @@ jobs: # builds and tests
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run build
+        env: # inject live backend API URL at build time
+          VITE_API_URL: http://manga-tracker-backend-env.eba-jvhxwzyd.us-east-1.elasticbeanstalk.com
       - uses: actions/upload-artifact@v4
         with:
           name: frontend-dist
           path: frontend/dist
+      - name: Configure AWS credentials # authenticate using Learner Lab secrets
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+          aws-region: us-east-1
+      - name: Deploy to S3 # sync compiled dist folder to static website bucket
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        run: aws s3 sync dist/ s3://manga-tracker-ui-j2026 --delete
