@@ -48,4 +48,4 @@ jobs: # builds and tests
           aws-region: us-east-1
       - name: Deploy to S3 # sync compiled dist folder to static website bucket
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-        run: aws s3 sync dist/ s3://manga-tracker-ui-j2026 --delete -- "deployments/*"
+        run: aws s3 sync dist/ s3://manga-tracker-ui-j2026 --delete --exclude "deployments/*"
