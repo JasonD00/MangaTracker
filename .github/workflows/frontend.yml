@@ -25,6 +25,15 @@ jobs: # builds and tests
       - run: npm run build
         env: # inject live backend API URL at build time
           VITE_API_URL: http://manga-tracker-backend-env.eba-jvhxwzyd.us-east-1.elasticbeanstalk.com
+      - name: Run frontend smoke test
+        # start on port 4137, save server pid, wait 3 seconds, sned http GET, echo, if failed kill preview
+        run: | 
+          npx vite preview --port 4173 --host 127.0.0.1 & 
+          PREVIEW_PID=$!
+          sleep 3
+          curl --fail --silent http://127.0.0.1:4173 | grep -qi "<!doctype html>"
+          echo "Frontend smoke test passed!"
+          kill $PREVIEW_PID
       - uses: actions/upload-artifact@v4
         with:
           name: frontend-dist
@@ -39,4 +48,4 @@ jobs: # builds and tests
           aws-region: us-east-1
       - name: Deploy to S3 # sync compiled dist folder to static website bucket
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-        run: aws s3 sync dist/ s3://manga-tracker-ui-j2026 --delete
+        run: aws s3 sync dist/ s3://manga-tracker-ui-j2026 --delete -- "deployments/*"
