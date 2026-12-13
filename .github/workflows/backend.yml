@@ -76,3 +76,29 @@ jobs: # build and test job
           name: backend-jar
           path: backend/target/*.jar
           if-no-files-found: error
+
+      # authenticate using Learner Lab secrets (only on push to main)
+      - name: Configure AWS credentials
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+          aws-region: us-east-1
+
+        # upload jar to S3 and deploy new version to Elastic Beanstalk
+      - name: Deploy JAR to Elastic Beanstalk
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        run: |
+          VERSION_LABEL="manga-backend-${{ github.run_number }}"
+          JAR_FILE=$(ls target/*.jar | head -n 1)
+          APP_NAME=$(aws elasticbeanstalk describe-environments --environment-names manga-tracker-backend-env --query "Environments[0].ApplicationName" --output text)
+          aws s3 cp "$JAR_FILE" "s3://manga-tracker-ui-j2026/deployments/${VERSION_LABEL}.jar"
+          aws elasticbeanstalk create-application-version \
+            --application-name "$APP_NAME" \
+            --version-label "$VERSION_LABEL" \
+            --source-bundle S3Bucket="manga-tracker-ui-j2026",S3Key="deployments/${VERSION_LABEL}.jar"
+          aws elasticbeanstalk update-environment \
+            --environment-name manga-tracker-backend-env \
+            --version-label "$VERSION_LABEL"
