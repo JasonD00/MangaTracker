@@ -102,3 +102,10 @@ jobs: # build and test job
           aws elasticbeanstalk update-environment \
             --environment-name manga-tracker-backend-env \
             --version-label "$VERSION_LABEL"
+      - name: Run after-deploy smoke test
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        run: |
+          echo "Waiting for Elastic Beanstalk checking . . . "
+          sleep 45
+          curl --fail --silent http://manga-tracker-backend-env.eba-jvhxwzyd.us-east-1.elasticbeanstalk.com | grep -q '"status":"UP"'
+          echo "Live backend smoke test passed!"
