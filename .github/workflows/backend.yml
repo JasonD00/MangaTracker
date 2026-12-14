@@ -11,10 +11,14 @@ on:
     branches: [main] # code is pushed to main
     paths:
       - "backend/**"
+      - "library/**"
+      - "pom.xml/**"
       - ".github/workflows/backend.yml"
   pull_request: # pull request is opened or updated
     paths:
       - "backend/**"
+      - "library/**"
+      - "pom.xml/**"
       - ".github/workflows/backend.yml"
 
 jobs: # build and test job
@@ -39,10 +43,6 @@ jobs: # build and test job
           --health-timeout 5s
           --health-retries 10
 
-    # deault directory
-    defaults:
-      run:
-        working-directory: backend
 
     steps:
       - name: Check out code
@@ -68,7 +68,10 @@ jobs: # build and test job
         uses: actions/upload-artifact@v4
         with:
           name: test-reports
-          path: backend/target/surefire-reports
+          path: |
+            backend/target/surefire-reports
+            library/target/surefire-reports
+
         # save app, only if sucessfull
       - name: Upload built jar
         uses: actions/upload-artifact@v4
