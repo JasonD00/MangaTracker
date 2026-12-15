@@ -12,7 +12,7 @@ on:
     paths:
       - "backend/**"
       - "library/**"
-      - "pom.xml/**"
+      - "pom.xml"
       - ".github/workflows/backend.yml"
   pull_request: # pull request is opened or updated
     paths:
@@ -95,7 +95,7 @@ jobs: # build and test job
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         run: |
           VERSION_LABEL="manga-backend-${{ github.run_number }}"
-          JAR_FILE=$(ls target/*.jar | head -n 1)
+          JAR_FILE=$(ls backend/target/*.jar | head -n 1)
           APP_NAME=$(aws elasticbeanstalk describe-environments --environment-names manga-tracker-backend-env --query "Environments[0].ApplicationName" --output text)
           aws s3 cp "$JAR_FILE" "s3://manga-tracker-ui-j2026/deployments/${VERSION_LABEL}.jar"
           aws elasticbeanstalk create-application-version \
@@ -110,5 +110,5 @@ jobs: # build and test job
         run: |
           echo "Waiting for Elastic Beanstalk checking . . . "
           sleep 45
-          curl --fail --silent http://manga-tracker-backend-env.eba-jvhxwzyd.us-east-1.elasticbeanstalk.com | grep -q '"status":"UP"'
+          curl --fail --silent "http://manga-tracker-backend-env.eba-jvhxwzyd.us-east-1.elasticbeanstalk.com/actuator/health" | grep -q '"status":"UP"'
           echo "Live backend smoke test passed!"
